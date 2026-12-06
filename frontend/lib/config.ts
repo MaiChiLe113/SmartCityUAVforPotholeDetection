@@ -132,7 +132,6 @@ export const MONITOR = {
     { key: "map", label: "Digital twin", icon: "map", href: "/monitor/dashboard/map", alsoUnder: ["/monitor/dashboard/map"] },
     { key: "replay", label: "Research Replay", icon: "play", href: MONITOR_ROUTES.replay, alsoUnder: [] },
     { key: "reports", label: "Reports", icon: "list", href: "/monitor", alsoUnder: ["/monitor/reports", "/monitor/flight-plans"] },
-    { key: "simulator", label: "Simulator", icon: "play", href: "/monitor/dashboard/simulator", alsoUnder: [] },
     { key: "history", label: "History", icon: "history", href: "/monitor/dashboard/history", alsoUnder: [] },
   ] as { key: string; label: string; icon: IconName; href: string; alsoUnder: string[] }[],
   /** Tasks the queue list shows (the others are done with). */
@@ -186,7 +185,7 @@ export const MAP = {
   defaultZoom: 16,
   focusZoom: 18, // zoom used when flying to a single pin
   maxZoom: 19,
-  tileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  tileUrl: "https://tile.openstreetmap.de/{z}/{x}/{y}.png",
   tileSubdomains: "",
   attribution:
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -216,26 +215,6 @@ export const MAP = {
     maxRangeM: 80,
     defaultRangeM: 35, // used when pitch / altitude are unknown
   },
-};
-
-// ---------------------------------------------------------------- RDMO simulator (monitor Simulator tab)
-// Standalone Unity WebGL build in public/rdmo/ (fetched by scripts/fetch-rdmo.sh, gitignored). Not connected to the fleet.
-export const SIMULATOR = {
-  src: "/rdmo/index.html",
-  repoUrl: "https://github.com/EdwinTSalcedo/RDMO-DigitalTwin",
-  title: "RDMO road-inspection simulator",
-  description: "A drone road-inspection simulation you can fly around a 3D city in the browser.",
-  standalone:
-    "Standalone Unity simulation by RDMO / CIDIMEC / UCB (MIT licence). It runs in your browser and is NOT connected to our fleet, reports or go/no-go logic.",
-  downloadNote: "The first launch downloads about 187 MB. The browser keeps it afterwards.",
-  detectionNote: "Detection inside the simulator is disabled in this build.",
-  creditText: "RDMO Digital Twin by RDMO / CIDIMEC / UCB",
-  notInstalled: "Simulator files not installed.",
-  installCommand: "bash frontend/scripts/fetch-rdmo.sh",
-  installHint: "Run this from the repo root, then reload this page:",
-  // The Unity canvas is a fixed 1024 x 768 plus a 38 px footer: smaller panes scroll.
-  minWidthPx: 1024,
-  minHeightPx: 810,
 };
 
 // ---------------------------------------------------------------- 3D digital twin (monitor Map tab, MapLibre GL)

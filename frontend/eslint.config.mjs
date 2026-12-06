@@ -18,7 +18,6 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
-      "public/**", // vendored third-party builds (RDMO simulator)
     ],
   },
 ];
