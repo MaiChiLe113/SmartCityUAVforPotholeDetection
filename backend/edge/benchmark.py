@@ -1,4 +1,4 @@
-"""Edge benchmark and deployment checks (§3.4 Table 3.8, docs/fleet-plan.md §7 Phase 6). Owner: Hoan."""
+"""Edge benchmark and deployment checks (§3.4 Table 3.8). Owner: Hoan."""
 
 from __future__ import annotations
 

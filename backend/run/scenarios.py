@@ -1,4 +1,4 @@
-"""Run seeded allocator and scale-out benchmarks without starting the API (docs/fleet-plan.md §7 Phase 4).
+"""Run seeded allocator and scale-out benchmarks without starting the API.
 
 python -m run.scenarios [--seeds 42 43 44] [--burst-reports 10] [--drones 3 5 10]
 """

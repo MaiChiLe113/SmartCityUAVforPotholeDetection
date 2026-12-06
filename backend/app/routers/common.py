@@ -7,7 +7,7 @@ even when nobody watches the dashboard (SCRUM-33, SCRUM-34, SCRUM-39).
 
 The flight is the one fixed at launch (start state plus the shared Pi gateway forecast), and a finished
 flight completes through the Pi survey orbit or the mock edge: both come from app.services.dispatcher
-(docs/fleet-plan.md section 5). Changed on Hoan's branch with approval.
+(see README.md). Changed on Hoan's branch with approval.
 """
 
 from __future__ import annotations

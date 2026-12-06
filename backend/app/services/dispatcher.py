@@ -1,4 +1,4 @@
-"""Task queue, report merging, baseline auto-dispatch, chaining, and overrides (docs/fleet-plan.md §7 Phase 3)."""
+"""Task queue, report merging, baseline auto-dispatch, chaining, and overrides."""
 
 from __future__ import annotations
 

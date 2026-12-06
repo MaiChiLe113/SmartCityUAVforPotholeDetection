@@ -1,7 +1,7 @@
 # Conda environment for a PC that hosts the self-hosted `gpu` runner (or trains locally).
 #   conda env create -f backend/environment-retrain.yml
 #   conda activate pothole-retrain
-# Versions match the YOLO26n v1 training run (docs/training/yolo26n-v1.md).
+# Versions match the YOLO26n v1 training run (see README.md).
 name: pothole-retrain
 channels:
   - conda-forge

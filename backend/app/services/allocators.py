@@ -1,4 +1,4 @@
-"""Task allocators (baseline vs lowest-arrival-time auction) and seeded scenario runner (docs/fleet-plan.md §7)."""
+"""Task allocators (baseline vs lowest-arrival-time auction) and seeded scenario runner."""
 
 from __future__ import annotations
 

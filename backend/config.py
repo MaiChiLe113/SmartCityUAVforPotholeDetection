@@ -287,11 +287,11 @@ class UavConfig:
 
 
 # ---------------------------------------------------------------------------
-# Energy, battery and simulated clock (docs/fleet-plan.md §4)
+# Energy, battery and simulated clock (see README.md)
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class EnergyConfig:
-    """Reference drone: DJI Mavic 3 Enterprise (verified official DJI specs, docs/fleet-plan.md §4).
+    """Reference drone: DJI Mavic 3 Enterprise (verified official DJI specs).
 
     Official specs: 1,050 g takeoff weight, 77 Wh (5,000 mAh, 15.4 V LiPo 4S), 45 min max flight
     at 9 m/s, 38 min max hover, 15 m/s max normal speed, 6 m/s max ascent/descent, 84 deg wide FOV,
@@ -324,11 +324,11 @@ class EnergyConfig:
 
 
 # ---------------------------------------------------------------------------
-# Fleet state and service area (docs/fleet-plan.md §1, §7 Phase 2)
+# Fleet state and service area (see README.md)
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class FleetConfig:
-    """District fleet parameters (docs/fleet-plan.md §1, §7 Phase 2-3)."""
+    """District fleet parameters."""
 
     drone_ids: tuple[str, ...] = _DRONE_IDS
     district_name: str = "District 1, Ho Chi Minh City"
@@ -348,7 +348,7 @@ class FleetConfig:
 
 
 # ---------------------------------------------------------------------------
-# Flight safety: go / no-go gate, priority, decision log (docs/fleet-plan.md, district plan)
+# Flight safety: go / no-go gate, priority, decision log
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class SafetyConfig:
@@ -388,7 +388,7 @@ class WeatherConfig:
 
 
 # ---------------------------------------------------------------------------
-# Seeded scenario benchmarks (docs/fleet-plan.md §7 Phase 4, §9)
+# Seeded scenario benchmarks
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class ScenarioConfig:
@@ -409,7 +409,7 @@ class ScenarioConfig:
 
 
 # ---------------------------------------------------------------------------
-# Edge worker / Raspberry Pi 3 Model B V1.2 HIL (docs/fleet-plan.md §5, §7 Phase 6)
+# Edge worker / Raspberry Pi 3 Model B V1.2 HIL (see README.md)
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class EdgeWorkerConfig:

@@ -4,7 +4,7 @@
 # a weekly schedule, and a manual run. Monitoring (data checks, drift) runs every time; retraining runs
 # when there are images the champion was not trained on (or a manual run forces it).
 #
-# Retraining runs on a self-hosted runner labelled `gpu` (any team PC, see docs/mlops/retraining.md) or,
+# Retraining runs on a self-hosted runner labelled `gpu` (any team PC, see README.md) or,
 # when repository variable RETRAIN_MODE is `cpu`, as a short demo on a hosted runner. A new champion is
 # only made after a reviewer approves the `model-approval` environment; the result arrives as a PR.
 name: Retrain on New Data
@@ -142,7 +142,7 @@ jobs:
       - name: Use the host's Python environment
         run: |
           if [ -z "${RETRAIN_PY:-}" ]; then
-            echo "::error::RETRAIN_PY is not set. Add it to the runner's .env file (docs/mlops/retraining.md)."
+            echo "::error::RETRAIN_PY is not set. Add it to the runner's .env file (see README.md)."
             exit 1
           fi
           envdir="$("$RETRAIN_PY" -c 'import os, sys; print(os.path.dirname(sys.executable))')"

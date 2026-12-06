@@ -1,4 +1,4 @@
-"""Distance-based flight timing, battery drain model, and simulated clock (docs/fleet-plan.md §4).
+"""Distance-based flight timing, battery drain model, and simulated clock.
 
 Pure functions only: no I/O, no threads, no database, no randomness. Flight estimates and the
 simulated telemetry timeline use the exact same `estimate` function so predicted duration and

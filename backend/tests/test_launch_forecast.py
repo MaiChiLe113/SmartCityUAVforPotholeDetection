@@ -1,4 +1,4 @@
-"""Launch forecast on every live launch path: manual launch, splice, recall (docs/fleet-plan.md section 5)."""
+"""Launch forecast on every live launch path: manual launch, splice, recall."""
 
 from datetime import UTC, datetime, timedelta
 

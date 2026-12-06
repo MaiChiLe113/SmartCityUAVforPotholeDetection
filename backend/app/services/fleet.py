@@ -1,4 +1,4 @@
-"""Fleet state, mission start tracking, battery swaps, and drone selection (docs/fleet-plan.md §7 Phase 2)."""
+"""Fleet state, mission start tracking, battery swaps, and drone selection."""
 
 from __future__ import annotations
 
