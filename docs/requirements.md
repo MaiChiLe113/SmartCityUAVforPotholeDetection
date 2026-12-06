@@ -3,7 +3,7 @@
 COS40007 Group 1. Draft 0.3, 2026-11-05 (resident pages moved under `/resident`; contract decisions in
 section 13; change log in section 15). Use cases: [use-cases.md](use-cases.md).
 
-Sources, in order: `docs/prototype-plan.md`; `README.md`; `backend/app/schemas.py`, `backend/app/models.py`,
+Sources, in order: `docs/archive/prototype-plan.md`; `README.md`; `backend/app/schemas.py`, `backend/app/models.py`,
 `backend/app/routers/*.py`, `frontend/lib/types.ts`, `frontend/lib/api.ts`; the Task 1 report facts restated in
 the plan (user stories, activity diagram); the lead's decisions after draft 0.1. The Task 1 PDF is **not** in the
 repo, so the user-story wording and acceptance criteria in section 4.2 are reconstructed (see A-01).
@@ -331,7 +331,7 @@ HLS / WebRTC URL.
 | C-07 | Keep every existing endpoint and schema; contract changes are additions only. |
 | C-08 | Stack: Python 3.11 + FastAPI + SQLAlchemy; Next.js 15 App Router + react-leaflet. |
 | C-09 | Secrets only in `.env` files, never in code. |
-| C-10 | Each team member edits only the files they own (see `docs/prototype-plan.md`). |
+| C-10 | Each team member edits only the files they own (see `docs/archive/prototype-plan.md`). |
 
 ## 11. Assumptions
 

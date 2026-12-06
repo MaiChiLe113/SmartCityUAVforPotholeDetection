@@ -35,3 +35,37 @@ def test_compile_train_args_has_core_keys(tmp_path):
 def test_compile_train_args_pins_the_optimizer(tmp_path):
     args = build.compile_train_args("yolo26n.pt", tmp_path / "data.yaml", smoke=True)
     assert (args["optimizer"], args["lr0"], args["momentum"]) == ("MuSGD", 0.01, 0.9)
+
+
+def test_data_yaml_from_disk_points_at_dataset_v1(tmp_path):
+    from dataclasses import replace
+
+    from config import DATASET_V1
+
+    cfg = replace(DATASET_V1, output_dir=tmp_path)
+    with pytest.raises(FileNotFoundError, match="build_dataset_v1"):
+        build.build_data_yaml_from_disk(cfg)
+    (tmp_path / "data.yaml").write_text("path: .\n")
+    assert build.build_data_yaml_from_disk(cfg) == tmp_path / "data.yaml"
+
+
+def test_compare_writes_one_row_per_model(tmp_path):
+    import csv
+
+    from ml.train import TrainResult, compare
+
+    results = [
+        TrainResult("yolov8n.pt", Path("a/best.pt"), {"mAP50-95": 0.3, "mAP50": 0.5, "AP50-95/D00": 0.2}),
+        TrainResult("yolo26n.pt", Path("b/best.pt"), {"mAP50-95": 0.4, "mAP50": 0.6}),
+    ]
+    out = compare(results, tmp_path / "sub" / "cmp.csv")
+    rows = list(csv.reader(out.open(encoding="utf-8")))
+    assert rows[0] == ["model", "mAP50", "mAP50-95", "AP50-95/D00", "best_weights"]
+    assert rows[2][0] == "yolo26n.pt" and rows[2][3] == ""
+
+
+def test_build_exporter_returns_a_pi_exporter():
+    exporter = build.build_exporter("pi")
+    assert exporter.target == "pi"
+    with pytest.raises(ValueError):
+        build.build_exporter("toaster")

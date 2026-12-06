@@ -3,8 +3,8 @@
 The unified dataset kept exactly the RDD2022 images that contain damage. For Czech that is 1,072 of 2,829
 labelled images; the other 1,757 are labelled road photos with no damage (empty YOLO label files). They are
 real images the model has never seen, and adding clean images of this kind is the planned next data step for
-reducing false alarms (PROJECT_CONTEXT §6, at most about 10% of training). Damaged images are kept too when
-a country has any that the unified dataset dropped.
+reducing false alarms (docs/archive/PROJECT_CONTEXT.md §6, at most about 10% of training). Damaged images are
+kept too when a country has any that the unified dataset dropped.
 Leakage against v1 validation and test is still checked at ingest time (ml.ingest).
 """
 

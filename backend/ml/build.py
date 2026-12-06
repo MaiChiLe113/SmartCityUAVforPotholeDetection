@@ -11,43 +11,33 @@ from typing import TYPE_CHECKING, Any
 
 from config import (
     AUGMENT,
-    DATA,
+    DATASET_V1,
+    EXPORT,
     MONITOR,
     PATHS,
     RETRAIN,
     TRAIN,
     AugmentConfig,
-    DataConfig,
+    DatasetV1Config,
+    ExportConfig,
     MonitorConfig,
     RetrainConfig,
     TrainConfig,
 )
-from ml import data
 from ml.augment import to_ultralytics_hyp
 
 if TYPE_CHECKING:
     from ml.drift import DriftMonitor
+    from ml.export import Exporter
 
 
-# --- Data (SCRUM-18, Chi) ---------------------------------------------------
-def build_raw_dataset(cfg: DataConfig = DATA) -> Path:
-    """Download the dataset from Hugging Face (or reuse the local copy). Returns its root."""
-    return data.download_dataset(cfg, PATHS.raw_dir)
-
-
-def build_splits(raw_path: Path, cfg: DataConfig = DATA) -> data.SplitManifest:
-    """Dedupe, group, split 70/15/15 by view and freeze the test set."""
-    raise NotImplementedError("TODO(SCRUM-18, Chi): chain data.deduplicate/group_related/make_splits")
-
-
-def build_data_yaml(manifest: data.SplitManifest) -> Path:
-    """Write the Ultralytics data.yaml for a split manifest."""
-    return data.write_data_yaml(manifest, PATHS.processed_dir)
-
-
-def build_data_yaml_from_disk() -> Path:
-    """Load the frozen split written by run/prepare_data.py and return its data.yaml."""
-    return build_data_yaml(data.load_manifest(PATHS.splits_dir))
+# --- Data (dataset v1, ADR-007) ----------------------------------------------
+def build_data_yaml_from_disk(cfg: DatasetV1Config = DATASET_V1) -> Path:
+    """The dataset v1 data.yaml written by `python -m run.build_dataset_v1 build`."""
+    path = cfg.output_dir / "data.yaml"
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} is missing: run `python -m run.build_dataset_v1 build` first")
+    return path
 
 
 # --- Model (SCRUM-19, SCRUM-25, Hai) ----------------------------------------
@@ -123,3 +113,10 @@ def build_drift_monitor(cfg: MonitorConfig = MONITOR) -> DriftMonitor:
     from ml.drift import DriftMonitor
 
     return DriftMonitor(cfg)
+
+
+# --- Edge export (SCRUM-35) ----------------------------------------------------
+def build_exporter(target: str, cfg: ExportConfig = EXPORT) -> Exporter:
+    from ml.export import Exporter
+
+    return Exporter(target, cfg)

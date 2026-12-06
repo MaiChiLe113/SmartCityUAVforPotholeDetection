@@ -33,7 +33,7 @@ Architecture Alignment — validate moment
 
 - `compile_train_args` gives every candidate identical settings, which is what makes the later model comparison fair.
 - Heavy imports stay inside functions, so CI can test `ml/build.py` with `.[dev]` only.
-- `PROJECT_CONTEXT.md` separates confirmed facts from suspicions, including the known RDV-RDD duplicate pairs.
+- `docs/archive/PROJECT_CONTEXT.md` separates confirmed facts from suspicions, including the known RDV-RDD duplicate pairs.
 
 ### Technical debt
 

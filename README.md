@@ -1,10 +1,10 @@
-# Smart City UAV for Pothole Detection: Training Pipeline
+# Smart City UAV for Pothole Detection
 
 COS40007 Artificial Intelligence Engineering, Group 1 (Le Mai Chi, Hoang Huu Hoan, Tran Minh Hai).
 
-This branch holds the model side of the project: the YOLO dataset build, training, evaluation, threshold
-tuning, and the automated retraining and monitoring pipeline. The API, frontend, UAV simulator and edge code
-live on their own branches.
+This repository holds the model pipeline (YOLO dataset build, training, evaluation, threshold tuning, automated
+retraining and monitoring) and the UAV app that uses it (FastAPI backend, mock UAV fleet, Raspberry Pi edge
+gateway and Next.js dashboard).
 
 The model detects four road-damage classes: D00 longitudinal crack, D10 transverse crack, D20 alligator crack,
 and D40 pothole.
@@ -17,16 +17,19 @@ backend/
   ml/              logic: dataset v1 build, grouping and near-duplicate checks, training, evaluation,
                    thresholds, drift monitoring, promotion
   run/             entry points that only wire ml/ functions together (python -m run.<name>)
+  app/             FastAPI API: resident reports with the YOLO pre-check, review, dispatch, fleet
+  sim/ edge/       mock UAV flight and energy model, Pi edge gateway worker and benchmark
   tests/           unit tests (run in CI without torch or ultralytics)
+frontend/          Next.js 15 resident and monitor app
 docs/
   architecture.md  stack review and decision records (ADR-001 to ADR-007)
   data/            dataset v1 sources, grouping rules and split counts
   training/        training records for the prototype and YOLO26n v1
+  uav-app.md       API, fleet simulator and dashboard setup
+  archive/         earlier handoff and planning notes, kept for reference
 .github/workflows/
   ci.yml           ruff and pytest on every pull request
   retrain.yml      retraining and monitoring on new data, weekly, or on demand
-  train.yml        Studio 7 demo pipeline (model.py)
-model.py, requirements.txt   Studio 7 TensorFlow demo, kept for Group Task 2
 ```
 
 ## Current model
@@ -91,12 +94,6 @@ about 90 minutes there; a 1-epoch smoke test (manual run, `smoke` ✓) about 20.
 - Runbook, setup and runner hosting on any PC: [docs/mlops/retraining.md](docs/mlops/retraining.md)
 - Demo recording guide: [docs/mlops/video-recording.md](docs/mlops/video-recording.md)
 
-## Studio 7 demo pipeline
-
-`model.py` is the Studio 7 TensorFlow linear-regression example. `train.yml` runs it on every push and pull
-request to `main` and on demand, then uploads `model_results.png` and `metrics.txt` as the `model-results`
-artifact.
-
 ## Workflow
 
 Make one branch per change, use Conventional Commit messages (`feat(scope): ...`, `fix:`, `ci:`, `docs:`),
@@ -104,7 +101,7 @@ and merge into `main` through a pull request with passing checks.
 
 ## UAV app: API, fleet simulator, edge gateway and dashboard
 
-The `uav-app` branch adds the FastAPI backend (`backend/app/`), the UAV fleet simulator (`backend/sim/`), the shared
-Raspberry Pi edge gateway (`backend/edge/`) and the Next.js monitor dashboard (`frontend/`), next to the training
-pipeline above. Setup, commands and the demo walkthrough: [docs/uav-app.md](docs/uav-app.md). Dispatch design
+Residents upload a pothole or crack photo; the API runs the YOLO26n v1 pre-check (`backend/app/services/detector.py`)
+before a monitor confirms the report and a mock drone is dispatched. The fleet, flights and edge results are
+simulated. Setup, commands and the demo walkthrough: [docs/uav-app.md](docs/uav-app.md). Dispatch design
 (SSD, early exit, gateway governor): [docs/fleet-plan.md](docs/fleet-plan.md).

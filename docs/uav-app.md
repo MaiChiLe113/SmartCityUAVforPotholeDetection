@@ -1,31 +1,30 @@
-# Smart City UAV for Pothole Detection
+# Smart City UAV for Pothole Detection: UAV app
 
 COS40007 Artificial Intelligence Engineering, Group 1 (Le Mai Chi, Hoang Huu Hoan, Tran Minh Hai).
 
-Residents pin a pothole on a map and send a photo. The server runs a YOLO pre-check. A UAV monitor
-reviews the report and approves a flight plan, then a simulated UAV flies the route and an edge device
-(Jetson / Raspberry Pi) confirms the damage. The dashboard shows the UAV and the result.
+Residents pin a pothole on a map and send a photo. The API runs the YOLO26n v1 pre-check on it. A UAV monitor
+reviews the report and confirms it, then a mock UAV flies the route and the shared Raspberry Pi edge gateway
+(or its mock) confirms the damage. The dashboard shows the fleet and the result.
 
-> **Status:** skeleton. Most functions raise `NotImplementedError("TODO(SCRUM-xx, owner)")` and most
-> API endpoints answer `501 Not implemented yet: SCRUM-xx`. Search for your Jira key to find your work:
-> `grep -rn "SCRUM-24" backend frontend --exclude-dir=node_modules --exclude-dir=.venv`
+The upload pre-check uses the real model. The fleet, flights, telemetry and edge results are simulated.
 
 ## Repository layout
 
 ```
-backend/        Python 3.11: ML pipeline (PyTorch + Ultralytics), FastAPI server, UAV sim, edge runner
-  config.py     ★ every changeable value (paths, HF dataset id, epochs, thresholds, UAV, API)
+backend/        Python 3.11: ML pipeline (PyTorch + Ultralytics), FastAPI server, mock fleet, edge gateway
+  config.py     ★ every changeable value (paths, dataset v1, thresholds, detector, fleet, API)
   ml/build.py   ★ build/compile functions: turn config into ready objects
   run/          ★ entry points: only call build functions (python -m run.<name>)
-  ml/           data, train, evaluate, thresholds, promotion, registry, export, geo, drift
-  app/          FastAPI: routers/ (endpoints), services/ (detector, flight planner, retrain trigger)
-  sim/ edge/    simulated UAV + camera, on-device runner + benchmark
+  ml/           dataset v1, train, evaluate, thresholds, promotion, export, drift, retraining
+  app/          FastAPI: routers/ (endpoints), services/ (detector, dispatcher, fleet, flight planner, safety)
+  sim/          mock flight, energy model, urban arrivals
+  edge/         Raspberry Pi edge gateway worker, thermal model, benchmark
   tests/
 frontend/       Next.js 15 (App Router, TypeScript, Tailwind, react-leaflet + OpenStreetMap)
   lib/config.ts ★ every changeable frontend value (API URL, poll intervals, map, upload limits)
   lib/api.ts    one typed function per backend endpoint
   lib/types.ts  mirrors backend/app/schemas.py
-  app/          /report, /report/[id], /monitor, /monitor/reports/[id], /monitor/flight-plans/[id], /monitor/dashboard
+  app/          /resident/*, /monitor, /monitor/reports/[id], /monitor/flight-plans/[id], /monitor/dashboard/*
 ```
 
 **Rule:** values go in `backend/config.py` (or `frontend/lib/config.ts`), logic goes in `ml/`, `app/`,
@@ -34,59 +33,53 @@ frontend/       Next.js 15 (App Router, TypeScript, Tailwind, react-leaflet + Op
 
 ## 1. Prerequisites
 
-- Python 3.11+, Node.js 20+, git
-- NVIDIA GPU + CUDA for training (lab server); CPU/MPS works for smoke runs
-- Optional: Docker (for `docker compose`)
+- Python 3.11+ (the team uses the conda env `aistuff`), Node.js 20+, git
+- NVIDIA GPU + CUDA for training; the API pre-check also runs on CPU
 
 ## 2. Environment files
 
 ```bash
-cp .env.example .env
 cp backend/.env.example backend/.env
 cp frontend/.env.local.example frontend/.env.local
 ```
 
 | File | Variable | Meaning |
 |---|---|---|
-| `.env` | `BACKEND_PORT`, `FRONTEND_PORT`, `MLFLOW_PORT` | ports used by `docker compose` |
-| `backend/.env` | `HF_TOKEN` | Hugging Face token (only for private/gated datasets) |
-| | `DATABASE_URL` | default `sqlite:///./data/app.db`; a `postgresql://` URL also works |
-| | `MLFLOW_TRACKING_URI` | MLflow server, default `http://localhost:5000` |
+| `backend/.env` | `DATABASE_URL` | default `sqlite:///./data/app.db` |
 | | `DEVICE` | training device: `0`, `0,1`, `cpu`, `mps` |
 | | `CORS_ORIGINS` | comma-separated origins allowed to call the API |
 | | `MEDIA_DIR` | where uploaded/annotated photos are saved |
 | | `DETECTOR` | upload pre-check: `yolo` (real model, default) or `mock` (fake boxes) |
 | | `SERVER_WEIGHTS` | weights for the API; empty = `artifacts/models/champion.pt`, else `runs/train/yolo26n-v1/weights/best.pt` |
+| | `SERVER_DEVICE` | pre-check device; empty = first GPU if any, or `cpu` |
 | `frontend/.env.local` | `NEXT_PUBLIC_API_URL` | backend URL, default `http://localhost:8000` |
 
 ## 3. Backend setup
 
 ```bash
 cd backend
-python3.11 -m venv .venv
-source .venv/bin/activate
 pip install -e ".[ml,dev]"
 ```
 
-`[ml]` pulls PyTorch, Ultralytics, Hugging Face, MLflow and Evidently (large). For API/frontend work
-only, `pip install -e ".[dev]"` is enough. Run every backend command from `backend/` with the venv active.
+`[ml]` pulls PyTorch and Ultralytics; the API needs it for `DETECTOR=yolo`. With only `.[dev]` installed, set
+`DETECTOR=mock`. Run every backend command from `backend/`. Get the champion weights with `dvc pull`
+(`docs/mlops/retraining.md`).
 
-## 4. ML pipeline (run in order)
+## 4. ML pipeline
 
 ```bash
-python -m run.prepare_data                         # SCRUM-18: download from HF, dedupe, 70/15/15 split, freeze test set
-python -m run.train --model yolov8n.pt --smoke     # quick check on a small subset (local GPU)
-python -m run.train --model yolov8n.pt             # SCRUM-19: baseline
-python -m run.compare_models                       # SCRUM-25: yolov8n / yolo11n / yolo26n, identical settings
-python -m run.tune_thresholds --weights runs/.../best.pt   # SCRUM-26: copy result into config.INFER
-python -m run.evaluate --weights runs/.../best.pt --split test   # SCRUM-43
-python -m run.export_edge --target jetson --weights runs/.../best.pt --version 1   # SCRUM-35 (run on the Jetson)
-python -m run.export_edge --target pi --weights runs/.../best.pt --version 1
-python -m run.drift_report --recent data/field     # SCRUM-36
-mlflow ui                                          # experiments + model registry at http://localhost:5000
+python -m run.build_dataset_v1 build                       # dataset v1 split lists and data.yaml
+python -m run.train --model yolo26n.pt --smoke              # quick check on a small subset (local GPU)
+python -m run.train --model yolo26n.pt --name yolo26n-v1    # uses data/interim_v1/data.yaml
+python -m run.compare_models                                # yolov8n / yolo11n / yolo26n -> runs/reports/model_comparison.csv
+python -m run.tune_thresholds --weights runs/train/yolo26n-v1/weights/best.pt   # copy result into config.INFER
+python -m run.evaluate_v1 --weights runs/train/yolo26n-v1/weights/best.pt       # frozen test set, verifies the lock
+python -m run.export_edge --target pi --weights artifacts/models/champion.pt --version v1
+python -m run.drift_report --recent data/field
 ```
 
-Before setting `DATA.hf_dataset_id` in `config.py` the data step cannot run.
+Training is never started without approval from the person directing the work. See the main `README.md` for
+the dataset and retraining rules.
 
 ## 5. API server
 
@@ -97,15 +90,11 @@ python -m run.serve --reload
 - Health check: http://localhost:8000/health
 - Interactive docs: http://localhost:8000/docs
 
-## 6. UAV simulation
+`POST /reports` saves the photo, runs the pre-check and stores the boxes above the per-class thresholds in
+`config.INFER`, with an annotated copy at `data/media/uploads/report-N-annotated.jpg`. Reports with boxes go to
+`under_review`; the rest are `no_damage`.
 
-```bash
-python -m run.simulate_mission --mission-id 1
-```
-
-Needs the API running and an approved flight plan (mission) for that id.
-
-## 7. Frontend
+## 6. Frontend
 
 ```bash
 cd frontend
@@ -113,37 +102,30 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Pages: `/report` (resident), `/monitor` (report queue), `/monitor/dashboard`.
+Open http://localhost:3000. Pages: `/resident` (report a defect, my reports), `/monitor` (report queue),
+`/monitor/dashboard`.
 
 The monitor **Simulator** tab embeds the standalone RDMO Unity WebGL simulator (MIT, not connected to our fleet). Fetch it once with `bash frontend/scripts/fetch-rdmo.sh` (about 187 MB into the gitignored `frontend/public/rdmo/`).
 
-## 8. Everything with Docker
-
-```bash
-docker compose up --build
-```
-
-Starts the API (8000), the web app (3000) and MLflow (5000).
-
-## 9. Tests and lint
+## 7. Tests and lint
 
 ```bash
 cd backend && ruff check . && pytest
 cd frontend && npm run lint && npm run build
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same on every pull request. Tests that depend on unbuilt stubs are
-marked `xfail` with their Jira key; remove the marker when you implement the function.
+CI (`.github/workflows/ci.yml`) runs the backend checks on every pull request. Tests force `DETECTOR=mock`, so
+they need neither torch nor the weights.
 
-## 10. Team ownership
+## 8. Team ownership
 
 | Owner | Files | Jira |
 |---|---|---|
-| Chi (data and software) | `ml/data.py`, `ml/registry.py`, `ml/drift.py`, `app/models.py`, `app/routers/reports.py`, `app/routers/detections.py` (flag), `app/routers/monitoring.py`, `frontend/app/report/*`, `frontend/app/monitor/page.tsx`, `monitor/reports/*`, `monitor/dashboard`, `components/{DraggablePin,PhotoUpload}.tsx`, CI/CD, Docker | SCRUM-18, 21, 23, 24, 28, 30, 36, 37, 38, 39, 40, 41, 44, 45 |
-| Hai (model) | `ml/augment.py`, `ml/train.py`, `ml/evaluate.py`, `ml/thresholds.py`, `ml/promotion.py`, `ml/geo.py`, `ml/build.py` (model part), `app/services/detector.py`, `app/services/retrain_trigger.py`, `edge/runner.py`, `components/DetectionOverlay.tsx` | SCRUM-19, 25, 26, 29, 34, 43, 46 |
-| Hoan (hardware and report) | `sim/`, `ml/export.py`, `edge/benchmark.py`, `app/services/flight_planner.py`, `app/routers/flight_plans.py`, `app/routers/missions.py`, `frontend/app/monitor/flight-plans/*`, `components/FlightPlanRoute.tsx`, GitHub repo rules | SCRUM-20, 22, 27, 31, 33, 35, 42 |
+| Chi (data and software) | `ml/drift.py`, `app/models.py`, `app/routers/reports.py`, `app/routers/detections.py` (flag), `app/routers/monitoring.py`, `frontend/app/resident/*`, `frontend/app/monitor/page.tsx`, `monitor/reports/*`, `monitor/dashboard`, CI/CD | SCRUM-21, 23, 24, 30, 36, 37, 39, 40, 41, 44, 45 |
+| Hai (model) | `ml/augment.py`, `ml/train.py`, `ml/evaluate.py`, `ml/thresholds.py`, `ml/promotion.py`, `ml/build.py`, `ml/dataset_v1.py`, `app/services/detector.py` | SCRUM-19, 25, 26, 29, 43 |
+| Hoan (hardware and report) | `sim/`, `edge/`, `ml/export.py`, `app/services/flight_planner.py`, `app/services/dispatcher.py`, `app/routers/flight_plans.py`, `app/routers/missions.py`, `frontend/app/monitor/flight-plans/*` | SCRUM-20, 22, 27, 31, 33, 35, 42 |
 
-## 11. Workflow
+## 9. Workflow
 
 - One branch per Jira issue, named after its key: `git checkout -b SCRUM-24`.
 - `main` is protected: open a pull request, get one review, CI must pass.

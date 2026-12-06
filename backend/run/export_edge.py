@@ -22,7 +22,7 @@ def main() -> None:
     if data_yaml is None:
         try:
             data_yaml = build_data_yaml_from_disk()
-        except (NotImplementedError, FileNotFoundError):
+        except FileNotFoundError:
             data_yaml = None
 
     cfg = replace(EXPORT, imgsz=a.imgsz)

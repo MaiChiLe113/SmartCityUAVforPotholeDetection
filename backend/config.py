@@ -32,7 +32,6 @@ class PathsConfig:
     data_dir: Path = ROOT / "data"
     raw_dir: Path = ROOT / "data" / "raw"  # Hugging Face download
     processed_dir: Path = ROOT / "data" / "processed"  # deduped, YOLO format
-    splits_dir: Path = ROOT / "data" / "splits"  # train/val/test lists + frozen test hash
     field_dir: Path = ROOT / "data" / "field"  # checked resident/UAV images (field set)
     runs_dir: Path = ROOT / "runs"  # Ultralytics training output
     weights_dir: Path = ROOT / "weights"  # exported/served weights
@@ -45,10 +44,6 @@ class PathsConfig:
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class DataConfig:
-    hf_dataset_id: str = "TODO/unified-road-defect-dataset"  # TODO(SCRUM-18, Chi): real HF repo id
-    hf_revision: str = "main"
-    hf_repo_type: str = "dataset"
-    hf_token: str | None = os.getenv("HF_TOKEN") or None
     classes: tuple[str, ...] = ("D00", "D10", "D20", "D40")
     class_names: tuple[str, ...] = (
         "longitudinal crack",
@@ -234,18 +229,6 @@ class ExportConfig:
 
 
 # ---------------------------------------------------------------------------
-# MLOps tooling (§3.5) - SCRUM-21, SCRUM-28
-# ---------------------------------------------------------------------------
-@dataclass(frozen=True)
-class MlopsConfig:
-    mlflow_uri: str = _env("MLFLOW_TRACKING_URI", "http://localhost:5000")
-    experiment_name: str = "pothole-yolo"
-    registry_model_name: str = "pothole-detector"
-    champion_alias: str = "champion"
-    challenger_alias: str = "challenger"
-
-
-# ---------------------------------------------------------------------------
 # Retraining on new data (Group Task 3). Knobs that DVC tracks live in params.yaml.
 # ---------------------------------------------------------------------------
 def _params() -> dict:
@@ -297,13 +280,10 @@ class UavConfig:
     home_lon: float = _BASE_LON
     default_altitude_m: float = 30.0
     survey_radius_m: float = 25.0
-    speed_mps: float = 5.0
     camera_fov_deg: float = 84.0
     camera_resolution: tuple[int, int] = (1920, 1080)
-    frame_interval_s: float = 1.0
     telemetry_interval_s: float = 1.0
     drone_ids: tuple[str, ...] = _DRONE_IDS  # derived from the fleet (one source)
-    merge_radius_m: float = 2.0  # detections closer than this are one defect
 
 
 # ---------------------------------------------------------------------------
@@ -501,8 +481,7 @@ class ApiConfig:
     cors_origins: tuple[str, ...] = tuple(
         _env(
             "CORS_ORIGINS",
-            "http://localhost:3000,http://127.0.0.1:3000,"
-            "http://localhost:3001,http://127.0.0.1:3001",
+            "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001",
         ).split(",")
     )
     host: str = "0.0.0.0"
@@ -567,7 +546,6 @@ DETECTOR = DetectorConfig()
 PROMOTION = PromotionConfig()
 MONITOR = MonitorConfig()
 EXPORT = ExportConfig()
-MLOPS = MlopsConfig()
 UAV = UavConfig()
 ENERGY = EnergyConfig()
 FLEET = FleetConfig()

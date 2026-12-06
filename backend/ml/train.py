@@ -28,5 +28,14 @@ def train_one(model: Any, train_args: dict) -> TrainResult:
 
 
 def compare(results: list[TrainResult], out_csv: Path) -> Path:
-    """Write the three-model comparison table (val mAP50-95, per-class AP, speed) to CSV."""
-    raise NotImplementedError("TODO(SCRUM-25, Hai): write comparison table")
+    """Write the model comparison table (val mAP50-95, mAP50, per-class AP, best weights) to CSV."""
+    import csv
+
+    metric_names = sorted({k for r in results for k in r.metrics}, key=lambda k: (k.startswith("AP"), k))
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    with out_csv.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["model", *metric_names, "best_weights"])
+        for r in results:
+            writer.writerow([r.model_name, *(r.metrics.get(k, "") for k in metric_names), str(r.best_weights)])
+    return out_csv

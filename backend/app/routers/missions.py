@@ -112,7 +112,7 @@ def get_mission(mission_id: int, db: Session = Depends(get_db)) -> MissionOut:
 
 @router.post("/{mission_id}/dispatch", response_model=MissionOut, dependencies=[Depends(require_monitor)])
 def dispatch_mission(mission_id: int, db: Session = Depends(get_db)) -> Mission:
-    """Start the simulated UAV (sim.uav) for an approved plan; report -> uav_dispatched. SCRUM-33.
+    """Start the simulated flight for an approved plan; report -> uav_dispatched. SCRUM-33.
     Mock: the flight runs from started_at and is computed on read from the mission's start state."""
     dispatch_tick(db)
     _advance_active(db)
@@ -228,7 +228,7 @@ def latest_telemetry(mission_id: int, db: Session = Depends(get_db)) -> UavTelem
 # Not role-guarded on purpose: the edge device uploads results and has no monitor role.
 @router.post("/{mission_id}/results", response_model=MissionOut)
 def upload_results(mission_id: int, body: MissionResultsIn, db: Session = Depends(get_db)) -> Mission:
-    """Edge detections after landing: geo-locate (ml.geo), merge repeats, store,
+    """Edge detections after landing: store them with the frame pose as location,
     mark the report confirmed / not_confirmed. SCRUM-34.
     Mock: the frame pose lat/lon is stored as the location; the simulated flight posts its own results
     when it ends, so this only works while the mission is still flying (409 otherwise)."""
