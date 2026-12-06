@@ -1,10 +1,16 @@
 [project]
-name = "pothole-uav-training"
+name = "pothole-uav-backend"
 version = "0.2.0"
-description = "Smart City UAV for Pothole Detection: YOLO training, retraining and monitoring pipeline"
+description = "Smart City UAV for Pothole Detection: training pipeline, API, UAV simulation and edge gateway"
 requires-python = ">=3.11"
-# Core: enough for the data, monitoring and evaluation logic and the tests (CI installs .[dev]).
+# Core: enough for the API, the simulator, the data/monitoring logic and the tests (CI installs .[dev]).
 dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "pydantic>=2.7",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27",
     "python-dotenv>=1.0",
     "pyyaml>=6.0",
     "numpy>=1.26",
@@ -25,6 +31,7 @@ dvc = [
 ]
 dev = [
     "pytest>=8.0",
+    "matplotlib>=3.8",  # paper figure tests (run/plot_paper_figures.py)
     "ruff>=0.6",
 ]
 
@@ -36,7 +43,7 @@ build-backend = "setuptools.build_meta"
 py-modules = ["config"]
 
 [tool.setuptools.packages.find]
-include = ["ml*", "run*"]
+include = ["ml*", "app*", "sim*", "edge*", "run*"]
 
 [tool.ruff]
 line-length = 120
@@ -44,6 +51,7 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI uses Depends()/File() in defaults
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

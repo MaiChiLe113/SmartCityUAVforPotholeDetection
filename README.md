@@ -101,3 +101,10 @@ artifact.
 
 Make one branch per change, use Conventional Commit messages (`feat(scope): ...`, `fix:`, `ci:`, `docs:`),
 and merge into `main` through a pull request with passing checks.
+
+## UAV app: API, fleet simulator, edge gateway and dashboard
+
+The `uav-app` branch adds the FastAPI backend (`backend/app/`), the UAV fleet simulator (`backend/sim/`), the shared
+Raspberry Pi edge gateway (`backend/edge/`) and the Next.js monitor dashboard (`frontend/`), next to the training
+pipeline above. Setup, commands and the demo walkthrough: [docs/uav-app.md](docs/uav-app.md). Dispatch design
+(SSD, early exit, gateway governor): [docs/fleet-plan.md](docs/fleet-plan.md).
