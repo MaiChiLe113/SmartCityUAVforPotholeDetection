@@ -11,6 +11,8 @@ os.environ.setdefault("DATABASE_URL", f"sqlite:///{BACKEND / 'data' / 'test.db'}
 # empty value). Tests that need a worker set a fake URL with monkeypatch.
 os.environ["PI_WORKER_URL"] = ""
 os.environ["HIL_ORBIT_SITES_DIR"] = ""  # same for the local aerial site folder; tests set their own
+# Tests run the hash-based MockDetector, even when backend/.env sets DETECTOR=yolo. Detector tests build their own.
+os.environ["DETECTOR"] = "mock"
 # Deterministic tests: real-time clock (the demo default is faster), calm weather, no background dispatch loop.
 os.environ.setdefault("SIM_TIME_SCALE", "1")
 os.environ.setdefault("SIM_WEATHER", "0")

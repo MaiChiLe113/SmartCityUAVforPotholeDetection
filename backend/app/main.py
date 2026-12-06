@@ -21,13 +21,17 @@ logger = logging.getLogger(__name__)
 
 
 def _build_detector():
-    """MockDetector while MOCK.enabled. The real server model is still a TODO, so uploads answer 501."""
-    if MOCK.enabled:
-        from app.services.mock_detector import MockDetector
+    """The upload pre-check chosen by config.DETECTOR.backend ("yolo" or "mock"), loaded once at startup."""
+    from app.services.detector import build_detector
 
-        return MockDetector()
-    # TODO(SCRUM-29, Hai): detector = build_detector(); detector.load(); return detector
-    return None
+    detector = build_detector()
+    logger.info(
+        "upload detector: %s %s (%s)",
+        type(detector).__name__,
+        detector.model_version,
+        getattr(detector, "weights", "no weights"),
+    )
+    return detector
 
 
 def tick_once() -> int:

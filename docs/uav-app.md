@@ -55,7 +55,8 @@ cp frontend/.env.local.example frontend/.env.local
 | | `DEVICE` | training device: `0`, `0,1`, `cpu`, `mps` |
 | | `CORS_ORIGINS` | comma-separated origins allowed to call the API |
 | | `MEDIA_DIR` | where uploaded/annotated photos are saved |
-| | `SERVER_WEIGHTS` | weights for the API; empty = MLflow champion |
+| | `DETECTOR` | upload pre-check: `yolo` (real model, default) or `mock` (fake boxes) |
+| | `SERVER_WEIGHTS` | weights for the API; empty = `artifacts/models/champion.pt`, else `runs/train/yolo26n-v1/weights/best.pt` |
 | `frontend/.env.local` | `NEXT_PUBLIC_API_URL` | backend URL, default `http://localhost:8000` |
 
 ## 3. Backend setup

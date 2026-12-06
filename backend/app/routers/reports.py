@@ -10,15 +10,13 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import Detection, PlanStatus, Report, ReportStatus
-from app.routers import todo
 from app.routers.auth import require_monitor
 from app.routers.common import conflict, get_or_404, now_utc, sync_active_missions
 from app.schemas import ReportOut, ReportReview
 from app.services.dispatcher import enqueue_report
 from app.services.flight_planner import OutOfServiceAreaError
-from app.services.mock_detector import MockDetector
 from app.services.safety import log_decision
-from config import API, MOCK, PATHS
+from config import API, DETECTOR, MOCK, PATHS
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -27,12 +25,10 @@ _MAGIC = {"image/jpeg": b"\xff\xd8\xff", "image/png": b"\x89PNG\r\n\x1a\n"}
 
 
 def _detector(request: Request):
-    """The detector built at startup (MockDetector while MOCK.enabled); 501 until the real one exists."""
+    """The detector built at startup (config.DETECTOR.backend); 503 if startup did not set one."""
     detector = getattr(request.app.state, "detector", None)
     if detector is None:
-        if not MOCK.enabled:
-            raise todo("SCRUM-29 load the server detector")
-        detector = request.app.state.detector = MockDetector()
+        raise HTTPException(status_code=503, detail="The AI pre-check is not loaded")
     return detector
 
 
@@ -82,7 +78,13 @@ def create_report(
 
     detector = _detector(request)
     deployment = getattr(detector, "deployment", "server")
-    for r in detector.predict(path, frame_id=f"report-{report.id}"):
+    results = detector.predict(path, frame_id=f"report-{report.id}")
+    annotated_path = None
+    if results and DETECTOR.annotate and hasattr(detector, "annotate"):
+        out = folder / f"report-{report.id}-annotated.jpg"
+        detector.annotate(path, results, out)
+        annotated_path = f"{MOCK.upload_subdir}/{out.name}"
+    for r in results:
         db.add(
             Detection(
                 report_id=report.id,
@@ -93,6 +95,7 @@ def create_report(
                 box_xyxy=list(r.box_xyxy),
                 frame_id=r.frame_id,
                 model_version=r.model_version,
+                annotated_path=annotated_path,
             )
         )
     db.flush()
