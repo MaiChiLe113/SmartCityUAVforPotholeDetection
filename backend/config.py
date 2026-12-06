@@ -162,7 +162,24 @@ class InferConfig:
     max_det: int = 100
     imgsz: int = 640
     server_precision: str = "fp32"
-    server_weights: str = os.getenv("SERVER_WEIGHTS", "")  # weights served by the API; empty = MLflow champion
+
+
+# ---------------------------------------------------------------------------
+# Resident-upload pre-check in the API (app/services/detector.py) - SCRUM-29
+# Separate from MOCK.enabled: the fleet and seed data can stay mock while uploads use the real model.
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class DetectorConfig:
+    backend: str = _env("DETECTOR", "yolo")  # "yolo" = real model, "mock" = MockDetector (hash-based fake boxes)
+    # Weights served by the API. Empty = the first file in `fallback_weights` that exists.
+    weights: str = os.getenv("SERVER_WEIGHTS", "")
+    fallback_weights: tuple[Path, ...] = (
+        ROOT / "artifacts" / "models" / "champion.pt",
+        ROOT / "runs" / "train" / "yolo26n-v1" / "weights" / "best.pt",
+    )
+    model_version: str = _env("SERVER_MODEL_VERSION", "yolo26n-v1")
+    device: str = os.getenv("SERVER_DEVICE", "")  # "" = Ultralytics picks (first GPU if any), or "cpu", "0"
+    annotate: bool = True  # save one image per report with the boxes drawn (Detection.annotated_path)
 
 
 # ---------------------------------------------------------------------------
@@ -546,6 +563,7 @@ DATASET_V1 = DatasetV1Config()
 AUGMENT = AugmentConfig()
 TRAIN = TrainConfig()
 INFER = InferConfig()
+DETECTOR = DetectorConfig()
 PROMOTION = PromotionConfig()
 MONITOR = MonitorConfig()
 EXPORT = ExportConfig()
