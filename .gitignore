@@ -2,6 +2,7 @@
 .env
 .env.local
 !.env.example
+!.env.local.example
 
 # Python
 __pycache__/
@@ -22,6 +23,7 @@ backend/data/interim_v1/cache/
 backend/data/handoff/
 backend/data/media/
 backend/data/*.db
+backend/data/hcmc_d1_roads.json
 backend/data/retrain/
 backend/data/retrain_cpu/
 backend/runs/
@@ -43,6 +45,13 @@ mlruns/
 .dvc/config.local
 .dvc/tmp/
 .dvc/cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
 
 # OS / editors
 .DS_Store
